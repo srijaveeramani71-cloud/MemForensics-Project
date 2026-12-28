@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Powered Memory Forensics &amp; Threat Detection System</title>
+  <meta name="description" content="AI-assisted digital forensics platform supporting Malware Investigation and Hacker Activity Investigation on RAM memory dumps using Volatility 3." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2'%3E%3Cpath d='M12 2L4 5v6c0 5.2 3.4 9.9 8 11 4.6-1.1 8-5.8 8-11V5l-8-3z' fill='%230b1120'/%3E%3Cpath d='M8 12h2l1.5-3 2.5 6 1.5-3H17'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-blue" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-purple" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2L4 5v6c0 5.2 3.4 9.9 8 11 4.6-1.1 8-5.8 8-11V5l-8-3z"/>
+            <path d="M8 12h2l1.5-3 2.5 6 1.5-3H17" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">MemForensics</span>
+          <span class="brand-sub">v2.0 · AI Threat SOC</span>
+        </div>
+      </div>
+
+      <div class="nav-group-label">Core Platform</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="upload">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0L8 8m4-4l4 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round"/></svg>
+          <span>Upload &amp; Demo Mode</span>
+        </button>
+        <button class="nav-item" data-page="analysis">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4" stroke-linecap="round"/></svg>
+          <span>Memory Analysis</span>
+        </button>
+      </nav>
+
+      <div class="nav-group-label">Investigation Modules</div>
+      <nav class="nav-list">
+        <button class="nav-item" data-page="malware">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="4"/><path d="M12 3v3M5 7l2.5 2M19 7l-2.5 2M4 13h4M16 13h4M6 20l2.5-3M18 20l-2.5-3" stroke-linecap="round"/></svg>
+          <span>Malware Investigation</span>
+          <span id="navMalwareBadge" class="nav-badge hidden">0</span>
+        </button>
+        <button class="nav-item" data-page="hacker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span>Hacker Activity</span>
+          <span id="navHackerBadge" class="nav-badge hidden" style="background:rgba(168,85,247,0.22);color:#e9d5ff;border-color:rgba(168,85,247,0.45)">0</span>
+        </button>
+        <button class="nav-item" data-page="threats">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 16H3L12 3z" stroke-linejoin="round"/><path d="M12 9v4m0 4h.01" stroke-linecap="round"/></svg>
+          <span>All Findings</span>
+          <span id="navThreatBadge" class="nav-badge hidden">0</span>
+        </button>
+      </nav>
+
+      <div class="nav-group-label">Intelligence &amp; Reports</div>
+      <nav class="nav-list">
+        <button class="nav-item" data-page="assistant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" stroke-linejoin="round"/></svg>
+          <span>AI Assistant</span>
+        </button>
+        <button class="nav-item" data-page="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><path d="M14 2v6h6M9 13h6M9 17h6" stroke-linecap="round"/></svg>
+          <span>Forensic Reports</span>
+        </button>
+        <button class="nav-item" data-page="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8"/><path d="M3 3v5h5m4-1v5l3 2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>History</span>
+        </button>
+        <button class="nav-item" data-page="about">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-4h.01" stroke-linecap="round"/></svg>
+          <span>About &amp; Help</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sec-pill">
+          <span class="pulse-dot green"></span>
+          <span>Quarantine · Read-Only</span>
+        </div>
+        <div class="sidebar-version">Volatility 3 · 7 Plugins · SQLite</div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="icon-btn mobile-only" aria-label="Toggle Menu" aria-expanded="false" aria-controls="sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Investigation Dashboard</h1>
+            <p id="pageSubtitle" class="page-subtitle">Malware &amp; Hacker Activity Memory Forensics Overview</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div id="volStatusPill" class="status-pill status-neutral">
+            <span class="dot"></span><span>Checking Volatility 3...</span>
+          </div>
+          <div id="aiStatusPill" class="status-pill status-neutral">
+            <span class="dot"></span><span>Checking AI Engine...</span>
+          </div>
+          <select id="globalInvSelect" class="inv-select" aria-label="Active Investigation">
+            <option value="">No investigation selected</option>
+          </select>
+          <button id="topbarUploadBtn" class="btn btn-primary btn-sm">+ Upload / Demo</button>
+        </div>
+      </header>
+
+      <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+      <main class="content">
+        <!-- 1. DASHBOARD -->
+        <section id="page-dashboard" class="page-view active">
+          <div class="toolbar-row">
+            <div class="segmented" role="tablist">
+              <button class="seg-btn active" data-dash-source="all">All Data</button>
+              <button class="seg-btn" data-dash-source="real">Real Evidence</button>
+              <button class="seg-btn" data-dash-source="demo">Demo Data</button>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btnLoadDemo" class="btn btn-secondary btn-sm">Load Malware Demo</button>
+              <button id="btnLoadHackerDemo" class="btn btn-ghost btn-sm">Load Hacker Demo</button>
+              <button id="btnRefreshDash" class="btn btn-ghost btn-sm">Refresh</button>
+            </div>
+          </div>
+
+          <div id="dashSystemBanner" class="alert-banner hidden"></div>
+
+          <div class="kpi-grid kpi-grid-dense">
+            <div class="glass-card kpi-card accent-blue">
+              <div class="kpi-label">Total Investigations</div>
+              <div id="kpiTotalInv" class="kpi-value">0</div>
+              <div id="kpiInvBreakdown" class="kpi-meta">0 real · 0 demo</div>
+            </div>
+            <div class="glass-card kpi-card accent-green">
+              <div class="kpi-label">Successful Analyses</div>
+              <div id="kpiSuccess" class="kpi-value">0</div>
+              <div id="kpiDumpsMeta" class="kpi-meta">0 processes extracted</div>
+            </div>
+            <div class="glass-card kpi-card accent-red">
+              <div class="kpi-label">Failed / Inconclusive</div>
+              <div id="kpiFailed" class="kpi-value">0</div>
+              <div class="kpi-meta">Never treated as safe!</div>
+            </div>
+            <div class="glass-card kpi-card accent-amber">
+              <div class="kpi-label">Suspicious Processes</div>
+              <div id="kpiSuspProcs" class="kpi-value">0</div>
+              <div id="kpiMalfindMeta" class="kpi-meta">0 malfind hits</div>
+            </div>
+            <div class="glass-card kpi-card accent-red">
+              <div class="kpi-label">Malware Indicators</div>
+              <div id="kpiMalwareInd" class="kpi-value">0</div>
+              <div id="kpiDllMeta" class="kpi-meta">0 DLL rows inspected</div>
+            </div>
+            <div class="glass-card kpi-card accent-purple">
+              <div class="kpi-label">Hacker Activity Alerts</div>
+              <div id="kpiHackerInd" class="kpi-value">0</div>
+              <div class="kpi-meta">CmdLine, PowerShell &amp; Recon</div>
+            </div>
+            <div class="glass-card kpi-card accent-blue">
+              <div class="kpi-label">Network Findings</div>
+              <div id="kpiNetFindings" class="kpi-value">0</div>
+              <div id="kpiNetMeta" class="kpi-meta">0 sockets recorded</div>
+            </div>
+            <div class="glass-card kpi-card accent-pink">
+              <div class="kpi-label">High-Risk Findings</div>
+              <div id="kpiHighRisk" class="kpi-value">0</div>
+              <div id="kpiTotalFindingsMeta" class="kpi-meta">0 total findings</div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="glass-card chart-card">
+              <div class="card-header"><h3>Findings by Severity</h3><span class="card-tag">Distribution</span></div>
+              <div class="chart-wrap chart-doughnut-wrap">
+                <canvas id="severityChart" width="200" height="200"></canvas>
+                <div id="severityLegend" class="chart-legend"></div>
+              </div>
+            </div>
+            <div class="glass-card chart-card">
+              <div class="card-header"><h3>Scan Findings Overview</h3><span class="card-tag">Includes Failed Scans</span></div>
+              <div class="chart-wrap"><canvas id="timelineChart" width="520" height="225"></canvas></div>
+            </div>
+          </div>
+
+          <div class="charts-grid charts-grid-asymmetric">
+            <div class="glass-card">
+              <div class="card-header"><h3>Recent Investigation History</h3><button class="btn btn-ghost btn-xs" data-goto="history">View All</button></div>
+              <div id="recentInvTableWrap" class="table-wrap"></div>
+            </div>
+            <div class="glass-card chart-card">
+              <div class="card-header"><h3>Indicators by Category</h3><span class="card-tag">Dual Engine</span></div>
+              <div class="chart-wrap"><canvas id="categoryChart" width="380" height="235"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. UPLOAD & DEMO MODE -->
+        <section id="page-upload" class="page-view">
+          <div class="upload-grid">
+            <!-- Real Binary Memory Dump Upload -->
+            <div class="glass-card">
+              <div class="card-header"><h3>Upload Real Memory Dump</h3><span class="card-tag">Quarantined · Read-Only</span></div>
+              <p class="muted-text">
+                Accepted genuine binary images: <code>.raw</code>, <code>.mem</code>, <code>.dmp</code> (max <strong id="maxUploadLabel">512 MB</strong>).
+                Disguised JSON, HTML, or plain-text synthetic files renamed to <code>.raw</code> are <strong>automatically rejected</strong>.
+              </p>
+
+              <div id="dropZone" class="drop-zone" tabindex="0" role="button">
+                <input id="fileInput" type="file" accept=".raw,.mem,.dmp" hidden />
+                <div class="drop-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4m0 0L8 8m4-4l4 4" stroke-linecap="round"/><path d="M20 16.5A4.5 4.5 0 0016 12h-.8A6 6 0 004 13.5 3.5 3.5 0 005 20h12a3.5 3.5 0 003-3.5z"/></svg>
+                </div>
+                <h4>Drag &amp; drop a genuine RAM dump</h4>
+                <p>or <span class="link-accent">browse from your computer</span></p>
+                <span class="file-chips"><span>.RAW</span><span>.MEM</span><span>.DMP</span></span>
+              </div>
+
+              <div id="selectedFileCard" class="file-info-box hidden">
+                <div class="file-info-row">
+                  <div>
+                    <div id="selFileName" class="file-info-name">-</div>
+                    <div id="selFileMeta" class="file-info-meta">-</div>
+                  </div>
+                  <button id="btnClearFile" class="btn btn-ghost btn-xs">Clear</button>
+                </div>
+                <div id="uploadValidationMsg" class="validation-msg hidden"></div>
+              </div>
+
+              <div id="uploadProgressWrap" class="progress-wrap hidden">
+                <div class="progress-meta"><span id="uploadProgressLabel">Uploading...</span><span id="uploadProgressPct">0%</span></div>
+                <div class="progress-track"><div id="uploadProgressBar" class="progress-bar" style="width:0%"></div></div>
+                <div id="uploadSpeedMeta" class="progress-sub"></div>
+              </div>
+
+              <div class="action-row">
+                <button id="btnStartUpload" class="btn btn-primary" disabled>Upload &amp; Hash Evidence</button>
+                <button id="btnCancelUpload" class="btn btn-danger hidden">Cancel</button>
+              </div>
+
+              <div id="uploadResultCard" class="integrity-card hidden">
+                <div class="integrity-header">
+                  <span class="badge badge-success">Evidence Quarantined</span>
+                  <span id="resInvId" class="mono-tag">-</span>
+                </div>
+                <div class="kv-list">
+                  <div><span>File:</span><strong id="resFileName">-</strong></div>
+                  <div><span>Size:</span><strong id="resFileSize">-</strong></div>
+                  <div class="kv-full"><span>Header Hint:</span><strong id="resHeaderHint">-</strong></div>
+                  <div class="kv-full"><span>SHA-256 Hash:</span><code id="resSha256" class="hash-box">-</code></div>
+                </div>
+                <div class="action-row">
+                  <button id="btnRunAnalysisAfterUpload" class="btn btn-primary btn-sm">Run Volatility 3 (7 Plugins)</button>
+                  <button id="btnVerifyAfterUpload" class="btn btn-secondary btn-sm">Verify Hash</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Separate Demo Mode JSON Fixtures Panel -->
+            <div class="glass-card demo-panel-card">
+              <div class="card-header"><h3>Demo Mode — Synthetic JSON Fixtures</h3><span class="badge badge-demo">DEMO DATA ONLY</span></div>
+              <p class="muted-text">
+                Use synthetic <strong>.json</strong> fixtures to test Malware &amp; Hacker Activity modules safely.
+                All demo records are labeled <strong>DEMO DATA</strong> and kept completely separate from real evidence.
+              </p>
+
+              <div id="demoScenariosWrap" class="scenario-grid"></div>
+
+              <div class="integrity-card demo-fixture-box">
+                <div class="integrity-header">
+                  <strong>Upload Custom Synthetic JSON Fixture</strong>
+                  <a class="btn btn-ghost btn-xs" href="/api/demo/sample-fixture" download>Download Sample .json</a>
+                </div>
+                <p class="muted-text demo-fixture-note">
+                  Accepts valid <code>.json</code> files (max 2 MB) containing <code>processes</code>, <code>network_connections</code>, <code>dll_entries</code>, and <code>malfind_hits</code>.
+                </p>
+                <div class="demo-upload-row">
+                  <label class="sr-only" for="demoJsonInput">Choose synthetic JSON demo fixture</label>
+                  <input id="demoJsonInput" type="file" accept=".json" class="file-input-control" />
+                  <button id="btnUploadDemoJson" class="btn btn-secondary btn-sm">Load JSON Fixture</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. MEMORY ANALYSIS (VOLATILITY 3) -->
+        <section id="page-analysis" class="page-view">
+          <div id="analysisEmpty" class="glass-card empty-state">
+            <h3>Select or Upload an Investigation</h3>
+            <p>Pick an investigation from the top bar, upload a genuine memory dump, or load a Demo Mode JSON fixture.</p>
+            <div class="action-row center">
+              <button class="btn btn-primary" data-goto="upload">Upload / Demo Mode</button>
+            </div>
+          </div>
+
+          <div id="analysisContent" class="hidden">
+            <div id="analysisDemoBanner" class="alert-banner alert-demo hidden"></div>
+            <div id="analysisErrorBanner" class="alert-banner alert-error hidden"></div>
+
+            <div class="glass-card">
+              <div class="inv-header-top">
+                <div>
+                  <div class="inv-title-row">
+                    <h2 id="anFileName">-</h2>
+                    <span id="anSourceBadge" class="badge">-</span>
+                    <span id="anStatusBadge" class="badge">-</span>
+                  </div>
+                  <div class="inv-meta-line">
+                    <span>ID: <code id="anInvId">-</code></span>
+                    <span>Size: <strong id="anFileSize">-</strong></span>
+                    <span>OS Profile: <strong id="anOsProfile">-</strong></span>
+                    <span>Analyzed: <strong id="anDate">-</strong></span>
+                  </div>
+                  <div id="anKernelLine" class="muted-text" style="font-size:11.8px;margin-bottom:6px;"></div>
+                  <div class="hash-line">
+                    <span>SHA-256:</span><code id="anSha256">-</code>
+                    <span id="anIntegrityBadge" class="badge badge-neutral">-</span>
+                  </div>
+                </div>
+                <div class="inv-actions">
+                  <button id="btnVerifyIntegrity" class="btn btn-secondary btn-sm">Verify Integrity</button>
+                  <button id="btnRunVolAnalysis" class="btn btn-primary btn-sm">Run Volatility 3</button>
+                  <button id="btnOpenMalwareMod" class="btn btn-ghost btn-sm">Malware View</button>
+                  <button id="btnOpenHackerMod" class="btn btn-ghost btn-sm">Hacker View</button>
+                  <button id="btnGoToReport" class="btn btn-ghost btn-sm">PDF Report</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header"><h3>Volatility 3 Plugin Execution Status</h3><span class="card-tag" id="anVolMode">7 plugins</span></div>
+              <div id="pluginRunsWrap" class="plugin-grid"></div>
+            </div>
+
+            <div class="glass-card">
+              <div class="tabs-bar">
+                <div class="tabs">
+                  <button class="tab-btn active" data-an-tab="pslist">Processes (<span id="countPslist">0</span>)</button>
+                  <button class="tab-btn" data-an-tab="pstree">Process Tree</button>
+                  <button class="tab-btn" data-an-tab="netscan">Network (<span id="countNetscan">0</span>)</button>
+                  <button class="tab-btn" data-an-tab="dlllist">DLLs (<span id="countDlls">0</span>)</button>
+                  <button class="tab-btn" data-an-tab="malfind">Malfind (<span id="countMalfind">0</span>)</button>
+                </div>
+                <input id="analysisSearch" type="search" class="search-input" placeholder="Search PID, process, path, cmd, IP..." />
+              </div>
+              <div id="tab-pslist" class="tab-panel active"><div id="pslistTableWrap" class="table-wrap"></div></div>
+              <div id="tab-pstree" class="tab-panel">
+                <div class="tree-toolbar">
+                  <span class="muted-text">Parent-child hierarchy from <code>pstree</code>/<code>pslist</code>.</span>
+                  <div>
+                    <button id="btnExpandAll" class="btn btn-ghost btn-xs">Expand All</button>
+                    <button id="btnCollapseAll" class="btn btn-ghost btn-xs">Collapse All</button>
+                  </div>
+                </div>
+                <div id="pstreeContainer" class="tree-container"></div>
+              </div>
+              <div id="tab-netscan" class="tab-panel"><div id="netscanTableWrap" class="table-wrap"></div></div>
+              <div id="tab-dlllist" class="tab-panel"><div id="dllTableWrap" class="table-wrap"></div></div>
+              <div id="tab-malfind" class="tab-panel"><div id="malfindWrap"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. MALWARE INVESTIGATION MODULE -->
+        <section id="page-malware" class="page-view">
+          <div id="malwareBanner" class="alert-banner hidden"></div>
+          <div class="kpi-grid kpi-grid-dense">
+            <div class="glass-card kpi-card accent-red"><div class="kpi-label">Malware Findings</div><div id="malTotal" class="kpi-value">0</div></div>
+            <div class="glass-card kpi-card accent-amber"><div class="kpi-label">Suspicious Paths / Names</div><div id="malPaths" class="kpi-value">0</div></div>
+            <div class="glass-card kpi-card accent-purple"><div class="kpi-label">DLL Indicators</div><div id="malDlls" class="kpi-value">0</div></div>
+            <div class="glass-card kpi-card accent-pink"><div class="kpi-label">Injected Memory (Malfind)</div><div id="malInjected" class="kpi-value">0</div></div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-header"><h3>Malware Investigation Findings (Low / Medium / High)</h3><span class="badge badge-malware">Module 1 · Malware</span></div>
+            <div id="malwareFindingsWrap" class="findings-list"></div>
+          </div>
+
+          <div class="upload-grid">
+            <div class="glass-card">
+              <div class="card-header"><h3>Process Paths &amp; Unknown Executables</h3><span class="card-tag">dlllist / pslist</span></div>
+              <div id="malwarePathsWrap" class="table-wrap"></div>
+            </div>
+            <div class="glass-card">
+              <div class="card-header"><h3>Injected Memory Regions (Malfind)</h3><span class="card-tag">RWX / MZ Check</span></div>
+              <div id="malwareMalfindWrap"></div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-header"><h3>Loaded DLL Modules</h3><span class="card-tag">Side-loading &amp; Temp Path Checks</span></div>
+            <div id="malwareDllsWrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- 5. HACKER ACTIVITY INVESTIGATION MODULE -->
+        <section id="page-hacker" class="page-view">
+          <div id="hackerBanner" class="alert-banner hidden"></div>
+          <div class="kpi-grid kpi-grid-dense">
+            <div class="glass-card kpi-card accent-purple"><div class="kpi-label">Hacker Activity Alerts</div><div id="hckTotal" class="kpi-value">0</div></div>
+            <div class="glass-card kpi-card accent-pink"><div class="kpi-label">PowerShell / CmdLine</div><div id="hckCmd" class="kpi-value">0</div></div>
+            <div class="glass-card kpi-card accent-blue"><div class="kpi-label">Network C2 / Sockets</div><div id="hckNet" class="kpi-value">0</div></div>
+            <div class="glass-card kpi-card accent-amber"><div class="kpi-label">Timeline Events</div><div id="hckTimelineCount" class="kpi-value">0</div></div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-header"><h3>Hacker Activity Findings</h3><span class="badge badge-hacker">Module 2 · Hacker Activity</span></div>
+            <div id="hackerFindingsWrap" class="findings-list"></div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-header"><h3>Command-Line Artifacts &amp; PowerShell Inspection</h3><span class="card-tag">windows.cmdline.CmdLine</span></div>
+            <div id="hackerCmdlineWrap" class="table-wrap"></div>
+          </div>
+
+          <div class="upload-grid">
+            <div class="glass-card">
+              <div class="card-header"><h3>Process Tree (Parent-Child)</h3><span class="card-tag">Ancestry Analysis</span></div>
+              <div id="hackerTreeWrap" class="tree-container"></div>
+            </div>
+            <div class="glass-card">
+              <div class="card-header"><h3>Chronological Evidence Timeline</h3><span class="card-tag">Extracted Timestamps</span></div>
+              <div id="hackerTimelineWrap" class="timeline-list"></div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-header"><h3>Network Connection Investigation</h3><span class="card-tag">netscan</span></div>
+            <div id="hackerNetWrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- 6. ALL FINDINGS -->
+        <section id="page-threats" class="page-view">
+          <div class="toolbar-row">
+            <div class="filter-group">
+              <select id="threatScopeSelect" class="filter-select" aria-label="Investigation scope filter">
+                <option value="active">Active Investigation</option>
+                <option value="all">All Investigations</option>
+                <option value="real">Real Evidence Only</option>
+                <option value="demo">Demo Data Only</option>
+              </select>
+              <select id="threatModuleSelect" class="filter-select" aria-label="Investigation module filter">
+                <option value="all">All Modules</option>
+                <option value="malware">Malware Investigation</option>
+                <option value="hacker_activity">Hacker Activity</option>
+              </select>
+              <select id="threatSeveritySelect" class="filter-select" aria-label="Severity filter">
+                <option value="all">All Severities</option>
+                <option value="High">High Risk</option>
+                <option value="Medium">Medium Risk</option>
+                <option value="Low">Low Risk</option>
+              </select>
+              <select id="threatReviewSelect" class="filter-select" aria-label="Review status filter">
+                <option value="all">All Review Statuses</option>
+                <option value="Open">Open</option>
+                <option value="Under Review">Under Review</option>
+                <option value="Confirmed Indicator">Confirmed Indicator</option>
+                <option value="False Positive">False Positive</option>
+              </select>
+            </div>
+            <button id="btnRefreshThreats" class="btn btn-secondary btn-sm">Refresh</button>
+          </div>
+          <div id="findingsList" class="findings-list"></div>
+        </section>
+
+        <!-- 7. AI ASSISTANT -->
+        <section id="page-assistant" class="page-view">
+          <div id="aiEngineBanner" class="glass-card ai-banner">
+            <div>
+              <div class="ai-banner-title">
+                <span id="aiBannerDot" class="pulse-dot purple"></span>
+                <strong id="aiBannerTitle">Loading AI Engine Status...</strong>
+              </div>
+              <p id="aiBannerDesc" class="muted-text"></p>
+            </div>
+            <span id="aiModeBadge" class="badge badge-neutral">Checking</span>
+          </div>
+
+          <div class="assistant-grid">
+            <div class="glass-card">
+              <div class="card-header"><h3>Interactive Forensic Assistant</h3><button id="btnGenerateSummary" class="btn btn-primary btn-sm">Generate Full Summary</button></div>
+              <div class="prompt-chips">
+                <button class="chip-btn" data-prompt="Summarize all Malware findings including DLLs and malfind hits.">Malware &amp; DLLs</button>
+                <button class="chip-btn" data-prompt="Summarize Hacker Activity, PowerShell commands, and timeline.">Hacker &amp; PowerShell</button>
+                <button class="chip-btn" data-prompt="Summarize network connections and suspicious ports.">Network C2</button>
+                <button class="chip-btn" data-prompt="What is the difference between confirmed evidence and suspicious indicators?">Evidence vs indicators</button>
+                <button class="chip-btn" data-prompt="Why does zero findings on a failed scan not mean safe?">Failed scan meaning</button>
+                <button class="chip-btn" data-prompt="Can we identify who the attacker is?">Attribution check</button>
+              </div>
+              <div id="aiConversation" class="chat-feed"><div class="empty-chat">Select an investigation and click <strong>Generate Full Summary</strong>.</div></div>
+              <form id="aiForm" class="chat-input-row">
+                <input id="aiQuestionInput" type="text" placeholder="Ask about Malware, PowerShell, DLLs, malfind, PIDs, ports, or next steps..." maxlength="1200" />
+                <button id="btnSendAi" type="submit" class="btn btn-primary">Analyze</button>
+              </form>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header"><h3>Interpretation Guardrails</h3><span class="card-tag">DFIR Ethics</span></div>
+              <div class="guide-box guide-confirmed"><h4>Confirmed Evidence</h4><p>Directly extracted facts: SHA-256 hash, PID/PPID, paths, command lines, sockets, DLL paths, malfind regions.</p></div>
+              <div class="guide-box guide-suspicious"><h4>Suspicious Indicators</h4><p>Rule-based matches needing analyst review—never automatic proof of compromise.</p></div>
+              <div class="guide-box guide-caution"><h4>Inconclusive ≠ Safe</h4><p>Failed Volatility 3 scans always show INCONCLUSIVE warnings. Zero extracted findings never prove safety.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. FORENSIC REPORTS -->
+        <section id="page-reports" class="page-view">
+          <div class="glass-card">
+            <div class="card-header"><h3>Generate Forensic PDF Report</h3><span class="card-tag">Malware + Hacker Modules</span></div>
+            <p class="muted-text">Includes Investigation ID, file details, SHA-256 hash, analysis status, extracted evidence, separate Malware &amp; Hacker Activity findings, risk levels, AI explanations, recommendations, and analysis limitations.</p>
+            <div class="report-gen-row">
+              <select id="reportInvSelect" class="filter-select wide" aria-label="Select investigation for PDF report"></select>
+              <button id="btnGenerateReport" class="btn btn-primary">Generate PDF Report</button>
+            </div>
+            <div id="latestReportCard" class="integrity-card hidden"></div>
+          </div>
+          <div class="glass-card">
+            <div class="card-header"><h3>Generated Reports Archive</h3><button id="btnRefreshReports" class="btn btn-ghost btn-xs">Refresh</button></div>
+            <div id="reportsTableWrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- 9. HISTORY -->
+        <section id="page-history" class="page-view">
+          <div class="glass-card">
+            <div class="toolbar-row">
+              <div class="filter-group">
+                <input id="historySearch" type="search" class="search-input" placeholder="Search ID, filename, SHA-256..." />
+                <select id="historySource" class="filter-select" aria-label="Filter history by source">
+                  <option value="all">All Sources</option>
+                  <option value="real">Real Evidence</option>
+                  <option value="demo">Demo Data</option>
+                </select>
+                <select id="historySeverity" class="filter-select" aria-label="Filter history by severity">
+                  <option value="all">All Severities</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                  <option value="Inconclusive">Inconclusive / Failed</option>
+                  <option value="None">No Alerts</option>
+                </select>
+                <select id="historyStatus" class="filter-select" aria-label="Filter history by status">
+                  <option value="">All Statuses</option>
+                  <option value="completed">Completed</option>
+                  <option value="uploaded">Uploaded</option>
+                  <option value="error">Error</option>
+                  <option value="demo">Demo</option>
+                </select>
+              </div>
+              <button id="btnRefreshHistory" class="btn btn-secondary btn-sm">Refresh</button>
+            </div>
+            <div id="historyTableWrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- 10. ABOUT & HELP -->
+        <section id="page-about" class="page-view">
+          <div class="glass-card hero-card">
+            <h2>AI-Powered Memory Forensics &amp; Threat Detection System v2.0</h2>
+            <p>Supports two integrated DFIR investigation modules — <strong>Malware Investigation</strong> and <strong>Hacker Activity Investigation</strong> — using 7 Volatility 3 Windows plugins, strict evidence security, transparent Demo Mode JSON fixtures, and honest AI-assisted explanations.</p>
+          </div>
+          <div class="about-grid">
+            <div class="glass-card"><h3>Malware Investigation Module</h3><p class="muted-text">Checks suspicious process names, masqueraded system binaries, unknown executable paths (<code>Temp</code>, <code>AppData</code>, <code>Downloads</code>), suspicious DLLs (<code>dlllist</code>), injected RWX/MZ memory regions (<code>malfind</code>), and C2 sockets.</p></div>
+            <div class="glass-card"><h3>Hacker Activity Module</h3><p class="muted-text">Investigates process trees, Office/Web/Spooler spawning shells, command-line artifacts (<code>cmdline</code>), suspicious PowerShell flags, reconnaissance tools, network endpoints, and chronological evidence timelines.</p></div>
+            <div class="glass-card"><h3>Real Dumps vs Demo Mode</h3><p class="muted-text">Genuine binary <code>.raw</code>/<code>.mem</code>/<code>.dmp</code> dumps are analyzed with Volatility 3. Renamed JSON/text files are rejected on real upload and belong exclusively in <strong>Demo Mode</strong> as <code>.json</code> fixtures.</p></div>
+            <div class="glass-card"><h3>Honest Failure Handling</h3><p class="muted-text">If Volatility 3 cannot read symbols or a dump is unsupported, the report and UI clearly show <strong>INCONCLUSIVE / FAILED</strong> — never presenting 0 findings as proof of safety.</p></div>
+          </div>
+          <div class="glass-card">
+            <div class="card-header"><h3>7 Integrated Volatility 3 Windows Plugins</h3><span class="card-tag">Real Extraction</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Plugin</th><th>Forensic Purpose</th></tr></thead>
+                <tbody>
+                  <tr><td><code>windows.info.Info</code></td><td>Detect OS version, architecture &amp; kernel build details.</td></tr>
+                  <tr><td><code>windows.pslist.PsList</code></td><td>Enumerate active processes (PID, PPID, threads, handles, timestamps).</td></tr>
+                  <tr><td><code>windows.pstree.PsTree</code></td><td>Reconstruct parent-child process hierarchy.</td></tr>
+                  <tr><td><code>windows.netscan.NetScan</code></td><td>Extract TCP/UDP sockets, states, local/foreign endpoints &amp; owners.</td></tr>
+                  <tr><td><code>windows.cmdline.CmdLine</code></td><td>Extract process command-line arguments (PowerShell, LOLBins, recon).</td></tr>
+                  <tr><td><code>windows.dlllist.DllList</code></td><td>List loaded DLL modules and full executable paths.</td></tr>
+                  <tr><td><code>windows.malfind.Malfind</code></td><td>Detect private RWX/executable memory regions indicating code injection.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Review Modal -->
+  <div id="reviewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+    <div class="modal-card glass-card">
+      <div class="card-header"><h3 id="reviewModalTitle">Review Finding</h3><button id="closeReviewModal" class="icon-btn" aria-label="Close review dialog">&times;</button></div>
+      <div id="reviewModalSummary" class="muted-text" style="margin-bottom:14px;"></div>
+      <label class="form-label" for="reviewStatusInput">Analyst Review Status</label>
+      <select id="reviewStatusInput" class="filter-select full">
+        <option value="Open">Open</option>
+        <option value="Under Review">Under Review</option>
+        <option value="Confirmed Indicator">Confirmed Indicator</option>
+        <option value="False Positive">False Positive</option>
+      </select>
+      <label class="form-label" for="reviewNotesInput">Analyst Notes</label>
+      <textarea id="reviewNotesInput" class="textarea" rows="4" placeholder="Record reasoning, corroborating logs, or false-positive justification..."></textarea>
+      <div class="action-row right">
+        <button id="cancelReviewBtn" class="btn btn-ghost">Cancel</button>
+        <button id="saveReviewBtn" class="btn btn-primary">Save Review</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
